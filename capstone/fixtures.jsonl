@@ -1,0 +1,10 @@
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"c2_periodicity","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"host_inventory","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"account_inventory","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"process_inventory","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"network_inventory","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"file_change","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"privilege_indicator","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"persistence_indicator","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"data_movement_indicator","synthetic":true}
+{"scenario":"operation-silent-signal","mode":"offline_fixture","host":"synthetic-vcc","capstone_signal":"service_availability","synthetic":true}
