@@ -19,13 +19,31 @@ if ! systemctl is-active --quiet wazuh-manager || ! systemctl is-active --quiet 
       echo "Existing/partial Wazuh installation detected; repair manually before retrying." >&2; exit 1
     fi
   done
-  if [ "$(nproc)" -lt 4 ] || [ "$(awk '/MemTotal/{print $2}' /proc/meminfo)" -lt 7500000 ] || [ "$(df -Pk / | awk 'END{print $4}')" -lt 52428800 ]; then
-    echo "Need at least 4 vCPUs, approximately 8 GiB RAM and 50 GiB free disk." >&2; exit 1
+  cpu=$(nproc)
+  mem_kib=$(awk '/MemTotal/{print $2}' /proc/meminfo)
+  disk_kib=$(df -Pk / | awk 'END{print $4}')
+  printf 'SOC resources: %s vCPU, %s MiB usable RAM, %s GiB free root disk\n' "$cpu" "$((mem_kib / 1024))" "$((disk_kib / 1048576))"
+  # Accept the mentor-approved 2 vCPU / 8 GiB EC2 lab profile.
+  # Usable guest RAM is slightly smaller than the nominal instance allocation.
+  if [ "$cpu" -lt 2 ] || [ "$mem_kib" -lt 7500000 ] || [ "$disk_kib" -lt 52428800 ]; then
+    echo "Need at least 2 vCPUs, approximately 8 GiB RAM and 50 GiB free disk." >&2; exit 1
+  fi
+  if [ "$cpu" -lt 4 ]; then
+    echo "WARNING: 2-vCPU training profile is below Wazuh's recommended all-in-one CPU sizing; monitor load and indexing latency."
+    install_mode=compact
+  else
+    install_mode=standard
   fi
   sudo -n install -d -m 0700 /var/lib/neolabs-wazuh-install
   sudo -n curl -fsSL --proto '=https' https://packages.wazuh.com/4.14/wazuh-install.sh -o /var/lib/neolabs-wazuh-install/wazuh-install.sh
   echo "Installer credentials will appear on the terminal; keep them private."
-  sudo -n bash -c 'cd /var/lib/neolabs-wazuh-install && bash ./wazuh-install.sh -a'
+  if [ "$install_mode" = compact ]; then
+    # Only relax the upstream hardware check after our own CPU/RAM/disk checks.
+    # Do not bypass package signatures, service checks or fixture tests.
+    sudo -n bash -c 'cd /var/lib/neolabs-wazuh-install && bash ./wazuh-install.sh -a --ignore-check'
+  else
+    sudo -n bash -c 'cd /var/lib/neolabs-wazuh-install && bash ./wazuh-install.sh -a'
+  fi
 fi
 for unit in wazuh-manager wazuh-indexer wazuh-dashboard filebeat; do
   sudo -n systemctl is-active --quiet "$unit" || { echo "$unit not active" >&2; exit 1; }
