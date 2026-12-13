@@ -66,7 +66,8 @@ while IFS= read -r line; do
   [ -n "$line" ] || continue
   expected=$((110500+n))
   result=$(printf '%s\n' "$line" | sudo -n /var/ossec/bin/wazuh-logtest)
-  printf '%s\n' "$result" | grep -Eq "id: *['\"]?$expected(['\"]|[[:space:]]|$)" || { printf '%s\n' "$result"; echo "Fixture $expected failed." >&2; exit 1; }
+  printf '%s\n' "$result" | python3 verify_logtest.py "$expected" || { printf '%s\n' "$result"; echo "Fixture $expected failed." >&2; exit 1; }
+  echo "PASS fixture $expected"
   n=$((n+1))
 done < fixtures.jsonl
 [ "$n" = 10 ]
