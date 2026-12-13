@@ -61,13 +61,23 @@ else
   if ! sudo -n /var/ossec/bin/wazuh-analysisd -t; then sudo -n rm -f "$rule"; exit 1; fi
 fi
 sudo -n /var/ossec/bin/wazuh-analysisd -t
+# Use Wazuh's documented native unit-test exit status, not terminal output parsing.
+# Assert the rule ID, severity and JSON decoder for each single-line fixture.
+levels=(8 5 6 6 6 7 10 10 10 9)
 n=0
 while IFS= read -r line; do
   [ -n "$line" ] || continue
+  if [ "$n" -ge 10 ]; then echo "Unexpected extra fixture." >&2; exit 1; fi
   expected=$((110500+n))
-  result=$(printf '%s\n' "$line" | sudo -n /var/ossec/bin/wazuh-logtest)
-  printf '%s\n' "$result" | python3 verify_logtest.py "$expected" || { printf '%s\n' "$result"; echo "Fixture $expected failed." >&2; exit 1; }
-  echo "PASS fixture $expected"
+  level="${levels[$n]}"
+  if result=$(printf '%s\n' "$line" | sudo -n /var/ossec/bin/wazuh-logtest -U "$expected:$level:json" 2>&1); then
+    printf 'PASS fixture %s (level %s, decoder json)\n' "$expected" "$level"
+  else
+    rc=$?
+    printf '%s\n' "$result" >&2
+    printf 'Fixture %s failed: native logtest exit %s; expected %s:%s:json\n' "$expected" "$rc" "$expected" "$level" >&2
+    exit 1
+  fi
   n=$((n+1))
 done < fixtures.jsonl
 [ "$n" = 10 ]
