@@ -57,18 +57,50 @@ def validate_own_index(role):
     if len(perms)!=1 or perms[0].get("index_patterns")!=["${user_name}"] or perms[0].get("allowed_actions")!=["indices_all"]:
         raise ValueError("Unexpected own_index index permissions")
     return True
+def certificate_admin():
+    # Mentor's existing sudo authorization; fixed local endpoint and installed certs.
+    base="/etc/wazuh-indexer/certs/"
+    def call(method,path,data=None,missing=False):
+        if method not in ("GET","PUT") or not re.fullmatch(r"/_plugins/_security/api/(roles|internalusers)/[a-z0-9_.-]+",path):
+            raise ValueError("Unsupported administrative request")
+        cmd=["sudo","-n","curl","--silent","--show-error","--noproxy","*","--max-time","20",
+             "--cacert",base+"root-ca.pem","--cert",base+"admin.pem","--key",base+"admin-key.pem",
+             "-X",method,"-H","Content-Type: application/json","-w","\\n%{http_code}"]
+        if data is not None: cmd+=["--data-binary","@-"]
+        cmd+=["https://127.0.0.1:9200"+path]
+        result=subprocess.run(cmd,input=None if data is None else json.dumps(data),text=True,capture_output=True)
+        if result.returncode: raise ValueError("Local certificate authentication failed: "+result.stderr.strip())
+        body,code=result.stdout.rsplit("\n",1)
+        if missing and code=="404": return None
+        if not code.startswith("2"): raise ValueError(f"{method} {path}: HTTP {code}; inspect local certificate authorization")
+        return json.loads(body)
+    return call
+def canonical(value):
+    if isinstance(value,list):
+        return sorted((canonical(x) for x in value),key=lambda x:json.dumps(x,sort_keys=True))
+    if isinstance(value,dict): return {k:canonical(v) for k,v in value.items()}
+    return value
+def role_matches(actual,expected):
+    # The API may reorder lists and add empty optional DLS/FLS/masking fields.
+    actual={k:actual.get(k) for k in expected}
+    for entry in actual.get("index_permissions") or []:
+        for k in ("dls","fls","masked_fields"):
+            if k in entry and entry[k] in ("",[],None): entry.pop(k)
+    return canonical(actual)==canonical(expected)
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("roster");p.add_argument("--output",required=True)
     p.add_argument("--url");p.add_argument("--ca")
     p.add_argument("--apply",action="store_true")
+    p.add_argument("--admin-cert",action="store_true",help="Use existing local indexer admin certificate via sudo -n; no password prompt")
     a=p.parse_args();users=names(a.roster)
     if not users: p.error("No SOC users")
     if not a.apply:
         print("PLAN:",len(users),"new prefixed SOC identities; no changes made.")
         print("\n".join(users));return
     if not a.url or not a.ca: p.error("--apply requires verified local --url and --ca")
-    admin=client(a.url,a.ca,"admin",getpass.getpass("Existing indexer administrator password (not stored): "))
+    if a.admin_cert and a.url.rstrip("/")!="https://127.0.0.1:9200": p.error("--admin-cert requires loopback endpoint")
+    admin=certificate_admin() if a.admin_cert else client(a.url,a.ca,"admin",getpass.getpass("Existing indexer administrator password (not stored): "))
     prefix="/_plugins/_security/api/"
     rolepath=prefix+"roles/"+ROLE
     existing=admin("GET",rolepath,missing=True)
@@ -76,7 +108,9 @@ def main():
         admin("PUT",rolepath,POLICY)
     else:
         r=existing[ROLE]
-        if any(r.get(k)!=v for k,v in POLICY.items()): raise ValueError("Existing role differs; no overwrite")
+        if not role_matches(r,POLICY):
+            print(json.dumps({"expected":POLICY,"actual":{k:r.get(k) for k in POLICY}},indent=2),file=sys.stderr)
+            raise ValueError("Existing role differs; no overwrite")
     own_index=admin("GET",prefix+"roles/own_index",missing=True)
     if own_index is not None:
         validate_own_index(own_index["own_index"])
