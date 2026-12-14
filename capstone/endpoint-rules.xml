@@ -44,4 +44,14 @@
     <field name="audit.key" type="pcre2">^neolabs_lab_exec$</field>
     <description>NeoLabs endpoint: scoped lab account execution; review authorization and context</description>
   </rule>
+  <rule id="110606" level="4">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^neolabs_lab_identity_read$</field>
+    <description>NeoLabs endpoint: scoped account metadata read; review context</description>
+  </rule>
+  <rule id="110607" level="4">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^neolabs_lab_file_read$</field>
+    <description>NeoLabs endpoint: scoped lab file read; review context</description>
+  </rule>
 </group>
