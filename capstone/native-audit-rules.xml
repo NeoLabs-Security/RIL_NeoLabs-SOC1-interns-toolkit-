@@ -1,0 +1,17 @@
+<group name="neolabs_capstone_native,audit,">
+  <rule id="110520" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^neolabs_capstone_file$</field>
+    <description>NeoLabs native audit: Monitored training file access or attribute change (review authorization)</description>
+  </rule>
+  <rule id="110521" level="7">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^neolabs_identity$</field>
+    <description>NeoLabs native audit: Account configuration write or attribute change (review authorization)</description>
+  </rule>
+  <rule id="110522" level="7">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^neolabs_service_config$</field>
+    <description>NeoLabs native audit: Systemd configuration write or attribute change (review authorization)</description>
+  </rule>
+</group>
