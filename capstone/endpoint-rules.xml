@@ -1,0 +1,47 @@
+<group name="neolabs_capstone_endpoint,">
+  <rule id="110600" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="source" type="pcre2">^neolabs_endpoint$</field>
+    <field name="mode" type="pcre2">^native_observation$</field>
+    <field name="event" type="pcre2">^known_executable_running$</field>
+    <field name="sha256" type="pcre2">^[a-f0-9]{64}$</field>
+    <description>NeoLabs endpoint: registered executable hash observed running; investigate process identity</description>
+  </rule>
+  <rule id="110601" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="source" type="pcre2">^neolabs_endpoint$</field>
+    <field name="mode" type="pcre2">^native_observation$</field>
+    <field name="event" type="pcre2">^known_file_present$</field>
+    <field name="sha256" type="pcre2">^[a-f0-9]{64}$</field>
+    <description>NeoLabs endpoint: registered file hash observed in monitored evidence directory</description>
+  </rule>
+  <rule id="110602" level="5">
+    <decoded_as>json</decoded_as>
+    <field name="source" type="pcre2">^neolabs_endpoint$</field>
+    <field name="mode" type="pcre2">^native_observation$</field>
+    <field name="event" type="pcre2">^process_exit_confirmed$</field>
+    <field name="sha256" type="pcre2">^[a-f0-9]{64}$</field>
+    <description>NeoLabs endpoint: mentor response observed process exit; independently verify</description>
+  </rule>
+  <rule id="110603" level="5">
+    <decoded_as>json</decoded_as>
+    <field name="source" type="pcre2">^neolabs_endpoint$</field>
+    <field name="mode" type="pcre2">^native_observation$</field>
+    <field name="event" type="pcre2">^file_quarantined$</field>
+    <field name="sha256" type="pcre2">^[a-f0-9]{64}$</field>
+    <description>NeoLabs endpoint: mentor response recorded executable quarantine</description>
+  </rule>
+  <rule id="110604" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="source" type="pcre2">^neolabs_endpoint$</field>
+    <field name="mode" type="pcre2">^native_observation$</field>
+    <field name="event" type="pcre2">^containment_pending$</field>
+    <field name="sha256" type="pcre2">^[a-f0-9]{64}$</field>
+    <description>NeoLabs endpoint: process did not exit within response timeout; investigate</description>
+  </rule>
+  <rule id="110605" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^neolabs_lab_exec$</field>
+    <description>NeoLabs endpoint: scoped lab account execution; review authorization and context</description>
+  </rule>
+</group>
