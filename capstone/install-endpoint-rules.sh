@@ -9,7 +9,7 @@ added=0
 if sudo -n test -e "$rule"; then
  sudo -n cmp -s endpoint-rules.xml "$rule" || { echo "Existing endpoint rules differ; review manually"; exit 1; }
 else
- if sudo -n grep -R -nE "id=['\"]11060[0-5]['\"]" /var/ossec/etc/rules /var/ossec/ruleset/rules; then echo "Rule ID collision"; exit 1; fi
+ if sudo -n grep -R -nE "id=['\"]11060[0-7]['\"]" /var/ossec/etc/rules /var/ossec/ruleset/rules; then echo "Rule ID collision"; exit 1; fi
  sudo -n install -o root -g wazuh -m 0640 endpoint-rules.xml "$rule"
  added=1
 fi
