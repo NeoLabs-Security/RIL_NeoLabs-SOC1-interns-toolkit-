@@ -1,0 +1,4 @@
+# Student connection launcher
+On a workstation with Bash and OpenSSH, run bash student-connect.sh keygen ASSIGNED_USERNAME and send only the printed public key line to the mentor. Keep your private key protected with a passphrase.
+Mentor assembles separate approved key lists: SOC interns only on SOC; all approved portal participants on IT Operations. Use install-student-access.sh only after restricting TCP 2222 to approved source networks. Test shell and unrelated destination denial.
+Before connecting, obtain and independently verify the host key supplied by the mentor and add it to known_hosts for [HOST]:2222. Strict host checking remains enabled. Run bash student-connect.sh soc CONFIRMED_SOC_HOST or bash student-connect.sh portal CONFIRMED_ITOPS_HOST. Verify application TLS separately, then use individual application credentials. No automatic enrollment or TLS bypass. Windows users may use Git Bash or WSL with OpenSSH.
