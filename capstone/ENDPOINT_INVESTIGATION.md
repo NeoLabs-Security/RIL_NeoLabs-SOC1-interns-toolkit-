@@ -1,3 +1,6 @@
+## Live fallback scope
+The known hash is a harmless locally compiled training process, not an actual implant. A01–A05 are mentor-executed fixed operations requested by red interns. A02 reads fictional account metadata (possibly rule 110607, not necessarily 110606); A03 starts/observes the shared training process; A04 lists training files; A05 changes a disposable training file. Record native evidence and limitations. Do not label the exercise as actual C2 compromise.
+
 # Operation Silent Signal — endpoint response revision (pending live validation)
 This endpoint-only revision supersedes the old ten-objective offline assignment after mentor approval. No network IDS is required. Native endpoint observations must be validated; an offline logtest is not a live detection.
 ## Rules
