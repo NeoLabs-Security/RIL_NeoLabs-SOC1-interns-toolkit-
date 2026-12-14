@@ -49,6 +49,14 @@ def client(url,ca,user,password):
             if missing and e.code==404: return None
             raise ValueError(f"{method} {path}: HTTP {e.code}") from None
     return call
+def validate_own_index(role):
+    # OpenSearch default role: user-named index only. Do not accept broad patterns.
+    if role.get("cluster_permissions") != ["cluster_composite_ops"] or role.get("tenant_permissions") != []:
+        raise ValueError("Unexpected own_index cluster or tenant permissions")
+    perms=role.get("index_permissions",[])
+    if len(perms)!=1 or perms[0].get("index_patterns")!=["${user_name}"] or perms[0].get("allowed_actions")!=["indices_all"]:
+        raise ValueError("Unexpected own_index index permissions")
+    return True
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("roster");p.add_argument("--output",required=True)
@@ -69,6 +77,10 @@ def main():
     else:
         r=existing[ROLE]
         if any(r.get(k)!=v for k,v in POLICY.items()): raise ValueError("Existing role differs; no overwrite")
+    own_index=admin("GET",prefix+"roles/own_index",missing=True)
+    if own_index is not None:
+        validate_own_index(own_index["own_index"])
+        print("Default own_index policy checked: personal index only; not globally read-only.")
     rows=credentials(Path(a.output),users)
     for row in rows:
         u,pw=row["username"],row["password"]
@@ -80,8 +92,14 @@ def main():
             r=old[u]
             if set(r.get("opendistro_security_roles",[]))!={ROLE} or r.get("backend_roles"): raise ValueError("Existing user differs; no overwrite: "+u)
         own=client(a.url,a.ca,u,pw)("GET","/_plugins/_security/authinfo")
-        if set(own.get("roles",[]))!={ROLE}: raise ValueError("Unexpected effective indexer roles: "+u)
-        print("Indexer read-only identity checked:",u)
+        effective=set(own.get("roles",[]))
+        if effective!={ROLE} and not (own_index is not None and effective=={ROLE,"own_index"}):
+            raise ValueError("Unexpected effective indexer roles: "+u)
+        if own.get("backend_roles")!=[]: raise ValueError("Unexpected backend roles: "+u)
+        tenants=own.get("tenants",{})
+        if not isinstance(tenants,dict) or tenants.get("global_tenant") is not False or set(tenants)-{"global_tenant",u}:
+            raise ValueError("Unexpected tenant access: "+u)
+        print("Indexer security-data read-only identity checked:",u,sorted(effective))
     print("INDEXER ACCOUNTS READY FOR MANAGER MAPPING; do not distribute until dashboard permission tests pass.")
     print("Private password batch:",a.output)
 if __name__=="__main__":
