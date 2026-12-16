@@ -1,4 +1,4 @@
-> **Endpoint revision pending mentor release:** Read [ENDPOINT_INVESTIGATION.md](ENDPOINT_INVESTIGATION.md). The earlier offline scope below is historical until the independently administered live exercise and defensive validation are confirmed. Do not assume live access is available.
+> **Live endpoint revision released 16 December 2026:** Read [ENDPOINT_INVESTIGATION.md](ENDPOINT_INVESTIGATION.md). The earlier offline scope below is historical. Follow the linked live endpoint guide; verify your individual access and obtain mentor approval for each activity.
 
 # Operation Silent Signal — SOC Analyst L1 operational manual
 Final week: 14–18 December 2026. Release and deadline are determined by the mentor.
